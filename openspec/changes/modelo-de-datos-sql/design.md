@@ -48,7 +48,7 @@ Alternativas consideradas:
 
 ### 4. Separar venta, detalle de venta y pago
 
-La operación requiere distinguir el documento comercial, sus líneas y el mecanismo de pago. El diseño debe contemplar una entidad cabecera de venta o factura sencilla, detalle de venta asociado al tiquete emitido y una entidad de pago con tipo de medio de pago. Para esta versión, cada comprobante de venta debe corresponder a un único tiquete, priorizando simplicidad operativa y trazabilidad directa entre pesaje y cobro.
+La operación requiere distinguir el documento comercial y el mecanismo de pago. En esta versión, el tiquete emitido por báscula actúa como detalle comercial implícito de la venta, por lo que el diseño contempla una entidad cabecera de venta o factura sencilla y una entidad de pago con tipo de medio de pago, sin incorporar una tabla adicional de detalle de venta. Cada comprobante de venta debe corresponder a un único tiquete, priorizando simplicidad operativa y trazabilidad directa entre pesaje y cobro.
 
 Alternativas consideradas:
 - Guardar el pago dentro de la misma tabla de venta. Se descarta porque limita múltiples pagos o extensiones futuras.
@@ -95,8 +95,10 @@ Alternativas consideradas:
 
 No se requiere estrategia de rollback en esta fase porque aún no se aplican migraciones sobre una base existente.
 
-## Open Questions
+## Resolved Decisions
 
-- ¿La tabla de unidades de medida será global para todo el sistema o una sede podrá restringir cuáles unidades usa en operación?
-- ¿Los subproductos `reusable` deben quedar disponibles para venta directa, para transformación posterior o para ambos casos?
-- ¿La numeración de tiquetes y ventas será independiente por sede o global para toda la operación?
+No quedan preguntas abiertas para esta fase. Las decisiones cerradas para el modelo son:
+
+- La tabla `unit_of_measure` es global, y cada sede restringe su uso operativo mediante `branch_unit_of_measure`.
+- Los subproductos `reusable` quedan disponibles tanto para venta directa como para transformación posterior.
+- La numeración de tiquetes y ventas es independiente por sede.
