@@ -1,9 +1,6 @@
 -- Execute this script from an administrative connection, for example:
 -- psql -U postgres -d postgres -f postgresql-schema.sql
 
-CREATE DATABASE butcher_shop_management;
-
-\connect butcher_shop_management
 
 CREATE OR REPLACE FUNCTION set_audit_fields()
 RETURNS trigger
