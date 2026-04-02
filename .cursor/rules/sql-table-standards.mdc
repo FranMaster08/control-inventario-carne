@@ -1,0 +1,27 @@
+---
+description: Reglas globales para creacion de tablas SQL
+alwaysApply: true
+---
+
+# SQL Table Standards
+
+Al crear o modificar tablas SQL en este proyecto, sigue estas reglas:
+
+- Usa `bigint` para todas las claves primarias y foraneas de tipo identificador.
+- Incluye auditoria automatica en todas las tablas: `created_at`, `updated_at`, `deleted_at`, `created_user`, `updated_user` e `is_enable`.
+- Los campos de auditoria deben poblarse automaticamente. Prioriza `DEFAULT`, `CURRENT_TIMESTAMP`, el usuario de la conexion y `TRIGGER` cuando haga falta.
+- Si no se suministra usuario de auditoria, usa por defecto el usuario de la conexion a la base de datos.
+- No implementes borrado fisico como patron funcional. El deshabilitado logico se controla con `is_enable`.
+- No dejes tablas sueltas: toda tabla debe participar en una cardinalidad o justificar explicitamente su rol dentro del modelo relacional.
+- Usa nombres en `snake_case` para tablas, columnas, indices, restricciones y relaciones.
+- Usa nombres solo en ingles para todos los objetos de base de datos.
+- No uses abreviaciones en nombres de tablas o columnas, ni siquiera en tablas intermedias.
+- Las claves foraneas, indices y restricciones deben nombrarse de forma descriptiva para identificar claramente la relacion que representan.
+
+Ejemplo de nombres esperados:
+
+- Tabla: `sales_order`
+- Llave primaria: `sales_order_id`
+- Llave foranea: `customer_id`
+- Restriccion: `fk_sales_order_customer`
+- Indice: `idx_sales_order_customer_id`
