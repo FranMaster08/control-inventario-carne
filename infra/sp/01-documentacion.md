@@ -12,11 +12,13 @@ En esta documentacion se usa el nombre "stored procedures" porque asi lo pide la
 
 En `infra/sp` se exportan tres archivos:
 
-| Archivo | Proposito |
-| --- | --- |
-| `01-documentacion.md` | Explica en espanol, de forma detallada, que hace cada SP, como usarlo y como probarlo. |
-| `02-stores-procedures.sql` | Crea la API SQL completa documentada en la fuente de verdad. |
-| `03-casos-de-uso.sql` | Ejecuta pruebas funcionales y un flujo integral para comprobar que los SP responden correctamente. |
+
+| Archivo                    | Proposito                                                                                          |
+| -------------------------- | -------------------------------------------------------------------------------------------------- |
+| `01-documentacion.md`      | Explica en espanol, de forma detallada, que hace cada SP, como usarlo y como probarlo.             |
+| `02-stores-procedures.sql` | Crea la API SQL completa documentada en la fuente de verdad.                                       |
+| `03-casos-de-uso.sql`      | Ejecuta pruebas funcionales y un flujo integral para comprobar que los SP responden correctamente. |
+
 
 ## 3. Antes de ejecutar nada
 
@@ -44,8 +46,8 @@ Cada SP de este paquete sigue estas ideas:
 2. **Valida consistencia de negocio** antes de cambiar datos.
 3. **Devuelve JSON** para que el backend, una tarea administrativa o una prueba puedan leer un resultado claro.
 4. **Diferencia catalogos y operaciones transaccionales**:
-   - Los catalogos usan `create`, `get_by_id`, `list`, `update`, `disable`.
-   - Los procesos de negocio usan funciones mas especializadas como ticket, venta, pago o transformacion.
+  - Los catalogos usan `create`, `get_by_id`, `list`, `update`, `disable`.
+  - Los procesos de negocio usan funciones mas especializadas como ticket, venta, pago o transformacion.
 5. **Las operaciones batch** reciben arreglos JSON y devuelven un resumen con insertados, actualizados, errores y detalles por fila.
 
 ## 5. Convenciones generales
@@ -68,12 +70,14 @@ Ejemplos:
 
 Hay dos patrones principales:
 
-| Patron | Que devuelve |
-| --- | --- |
-| Operaciones unitarias | Un `jsonb` con el registro creado, consultado, actualizado o deshabilitado. |
-| Operaciones `list` | Un conjunto de filas `jsonb`, una por cada registro. |
-| Operaciones batch | Un `jsonb` con resumen: `processed_count`, `inserted_count`, `updated_count`, `error_count` y `details`. |
-| Flujos integrados | Un `jsonb` compuesto con varios nodos, por ejemplo `sale` y `payment`, o `transformation`, `source_inventory_item_after` y `outputs`. |
+
+| Patron                | Que devuelve                                                                                                                          |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| Operaciones unitarias | Un `jsonb` con el registro creado, consultado, actualizado o deshabilitado.                                                           |
+| Operaciones `list`    | Un conjunto de filas `jsonb`, una por cada registro.                                                                                  |
+| Operaciones batch     | Un `jsonb` con resumen: `processed_count`, `inserted_count`, `updated_count`, `error_count` y `details`.                              |
+| Flujos integrados     | Un `jsonb` compuesto con varios nodos, por ejemplo `sale` y `payment`, o `transformation`, `source_inventory_item_after` y `outputs`. |
+
 
 ### 5.3 Como ejecutar ejemplos individuales
 
@@ -120,78 +124,80 @@ SELECT sp_branch_bulk_upsert(
 
 La siguiente tabla funciona como indice general. Si alguien no conoce el sistema, aqui puede ubicar rapidamente que usar y para que sirve.
 
-| Grupo | SP | Que hace | Tipo de resultado | Uso principal |
-| --- | --- | --- | --- | --- |
-| Catalogo | `sp_branch_create` | Crea una sede. | `jsonb` | Alta de sede. |
-| Catalogo | `sp_branch_get_by_id` | Consulta una sede por id. | `jsonb` | Lectura puntual. |
-| Catalogo | `sp_branch_list` | Lista sedes por filtros. | `setof jsonb` | Consultas operativas. |
-| Catalogo | `sp_branch_update` | Actualiza nombre y datos basicos de sede. | `jsonb` | Mantenimiento. |
-| Catalogo | `sp_branch_disable` | Deshabilita una sede si no tiene operacion activa. | `jsonb` | Baja logica. |
-| Batch | `sp_branch_bulk_upsert` | Inserta o actualiza sedes desde JSON. | `jsonb` | Carga administrativa masiva. |
-| Catalogo | `sp_unit_of_measure_create` | Crea una unidad de medida. | `jsonb` | Alta de catalogo. |
-| Catalogo | `sp_unit_of_measure_get_by_id` | Consulta unidad por id. | `jsonb` | Lectura puntual. |
-| Catalogo | `sp_unit_of_measure_list` | Lista unidades de medida. | `setof jsonb` | Consulta de catalogo. |
-| Catalogo | `sp_unit_of_measure_update` | Actualiza nombre, simbolo y conversion. | `jsonb` | Mantenimiento. |
-| Catalogo | `sp_unit_of_measure_disable` | Deshabilita unidad sin uso operativo. | `jsonb` | Baja logica. |
-| Batch | `sp_unit_of_measure_bulk_upsert` | Inserta o actualiza unidades masivamente. | `jsonb` | Migracion o seed controlado. |
-| Catalogo | `sp_protein_type_create` | Crea un tipo de proteina. | `jsonb` | Alta de catalogo. |
-| Catalogo | `sp_protein_type_get_by_id` | Consulta un tipo de proteina. | `jsonb` | Lectura puntual. |
-| Catalogo | `sp_protein_type_list` | Lista tipos de proteina. | `setof jsonb` | Consulta general. |
-| Catalogo | `sp_protein_type_update` | Actualiza el nombre del tipo de proteina. | `jsonb` | Mantenimiento. |
-| Catalogo | `sp_protein_type_disable` | Deshabilita una proteina sin productos activos. | `jsonb` | Baja logica. |
-| Batch | `sp_protein_type_bulk_upsert` | Inserta o actualiza tipos de proteina. | `jsonb` | Carga masiva. |
-| Catalogo | `sp_payment_method_create` | Crea un metodo de pago. | `jsonb` | Alta de catalogo. |
-| Catalogo | `sp_payment_method_get_by_id` | Consulta un metodo de pago. | `jsonb` | Lectura puntual. |
-| Catalogo | `sp_payment_method_list` | Lista metodos de pago. | `setof jsonb` | Consulta general. |
-| Catalogo | `sp_payment_method_update` | Actualiza el nombre del metodo de pago. | `jsonb` | Mantenimiento. |
-| Catalogo | `sp_payment_method_disable` | Deshabilita metodo sin pagos activos. | `jsonb` | Baja logica. |
-| Batch | `sp_payment_method_bulk_upsert` | Inserta o actualiza metodos de pago. | `jsonb` | Carga masiva. |
-| Catalogo comercial | `sp_product_create` | Crea un producto. | `jsonb` | Alta comercial. |
-| Catalogo comercial | `sp_product_get_by_id` | Consulta un producto con datos relacionados. | `jsonb` | Lectura puntual. |
-| Catalogo comercial | `sp_product_list` | Lista productos por filtros. | `setof jsonb` | Consulta general. |
-| Catalogo comercial | `sp_product_update` | Actualiza nombre, precio y si es pesable. | `jsonb` | Mantenimiento comercial. |
-| Catalogo comercial | `sp_product_disable` | Deshabilita producto sin uso activo. | `jsonb` | Baja logica. |
-| Batch | `sp_product_bulk_upsert` | Inserta o actualiza productos. | `jsonb` | Carga masiva comercial. |
-| Configuracion por sede | `sp_branch_unit_of_measure_create` | Habilita una unidad para una sede. | `jsonb` | Parametrizacion por sede. |
-| Configuracion por sede | `sp_branch_unit_of_measure_get_by_id` | Consulta una relacion sede-unidad. | `jsonb` | Lectura puntual. |
-| Configuracion por sede | `sp_branch_unit_of_measure_list` | Lista relaciones activas o historicas. | `setof jsonb` | Auditoria y operacion. |
-| Configuracion por sede | `sp_branch_unit_of_measure_disable` | Deshabilita una relacion sin uso operativo. | `jsonb` | Baja logica. |
-| Batch | `sp_branch_unit_of_measure_bulk_upsert` | Inserta o reactiva relaciones sede-unidad. | `jsonb` | Carga masiva. |
-| Inventario | `sp_inventory_receipt_create` | Crea un ingreso de inventario. | `jsonb` | Recepcion de mercancia. |
-| Inventario | `sp_inventory_receipt_get_by_id` | Consulta un ingreso. | `jsonb` | Lectura puntual. |
-| Inventario | `sp_inventory_receipt_list` | Lista ingresos por sede y fechas. | `setof jsonb` | Consulta operativa. |
-| Inventario | `sp_inventory_receipt_update` | Ajusta proveedor, fecha o notas. | `jsonb` | Correccion controlada. |
-| Inventario | `sp_inventory_receipt_disable` | Deshabilita un ingreso sin items activos. | `jsonb` | Baja logica excepcional. |
-| Batch | `sp_inventory_receipt_bulk_create` | Crea ingresos masivos. | `jsonb` | Inicializacion o migracion. |
-| Inventario | `sp_inventory_item_create` | Crea un item recibido o derivado. | `jsonb` | Alta controlada de stock. |
-| Inventario | `sp_inventory_item_get_by_id` | Consulta un item. | `jsonb` | Lectura puntual. |
-| Inventario | `sp_inventory_item_list` | Lista items por sede, producto, clasificacion o estado. | `setof jsonb` | Consulta de stock. |
-| Inventario | `sp_inventory_item_update` | Ajusta peso disponible, costo o estado. | `jsonb` | Ajuste controlado. |
-| Inventario | `sp_inventory_item_disable` | Deshabilita item sin operaciones activas. | `jsonb` | Baja logica. |
-| Batch | `sp_inventory_item_bulk_create` | Crea items en lote. | `jsonb` | Carga inicial. |
-| Inventario | `sp_inventory_transformation_create` | Consume un item origen y crea salidas clasificadas. | `jsonb` | Desposte o transformacion. |
-| Inventario | `sp_inventory_transformation_get_by_id` | Consulta una transformacion. | `jsonb` | Lectura puntual. |
-| Inventario | `sp_inventory_transformation_list` | Lista transformaciones. | `setof jsonb` | Seguimiento operativo. |
-| Inventario | `sp_inventory_transformation_update_notes` | Actualiza notas de la transformacion. | `jsonb` | Mantenimiento menor. |
-| Inventario | `sp_inventory_transformation_disable` | Deshabilita transformacion sin salidas activas ni tickets. | `jsonb` | Excepcion controlada. |
-| Venta | `sp_ticket_create` | Crea ticket y descuenta inventario del item usado. | `jsonb` | Emision manual de ticket. |
-| Venta | `sp_ticket_get_by_id` | Consulta ticket por id. | `jsonb` | Lectura puntual. |
-| Venta | `sp_ticket_get_by_barcode` | Consulta ticket por codigo de barras. | `jsonb` | Caja o escaneo. |
-| Venta | `sp_ticket_list` | Lista tickets. | `setof jsonb` | Consulta operativa. |
-| Venta | `sp_ticket_cancel` | Cancela ticket y devuelve peso al inventario. | `jsonb` | Reversa antes de venta. |
-| Venta | `sp_sale_create_from_ticket` | Crea una venta desde un ticket. | `jsonb` | Confirmacion comercial. |
-| Venta | `sp_sale_get_by_id` | Consulta venta por id. | `jsonb` | Lectura puntual. |
-| Venta | `sp_sale_list` | Lista ventas. | `setof jsonb` | Operacion y control. |
-| Venta | `sp_sale_void` | Anula una venta sin pagos activos. | `jsonb` | Reversa administrativa. |
-| Pago | `sp_sale_payment_create` | Registra un pago validando que no exceda la venta. | `jsonb` | Recaudo. |
-| Pago | `sp_sale_payment_get_by_id` | Consulta un pago. | `jsonb` | Lectura puntual. |
-| Pago | `sp_sale_payment_list_by_sale` | Lista pagos de una venta. | `setof jsonb` | Cuadre y seguimiento. |
-| Pago | `sp_sale_payment_void` | Deshabilita un pago. | `jsonb` | Reversa administrativa. |
-| Flujo integrado | `sp_create_ticket_and_reserve_inventory` | Alias funcional para crear ticket y descontar inventario. | `jsonb` | Flujo completo de mostrador. |
-| Flujo integrado | `sp_confirm_sale_and_register_payment` | Crea la venta y registra el pago en una sola llamada. | `jsonb` | Flujo completo de caja. |
-| Flujo integrado | `sp_cancel_ticket_and_release_inventory` | Alias funcional para cancelar ticket y devolver peso. | `jsonb` | Reversa de ticket. |
-| Consulta comercial | `sp_invoice_simple_get_by_sale_id` | Devuelve factura simple por venta. | `jsonb` | Impresion o visualizacion. |
-| Consulta comercial | `sp_invoice_simple_get_by_ticket_id` | Devuelve factura simple a partir del ticket. | `jsonb` | Consulta desde codigo de ticket. |
+
+| Grupo                  | SP                                         | Que hace                                                   | Tipo de resultado | Uso principal                    |
+| ---------------------- | ------------------------------------------ | ---------------------------------------------------------- | ----------------- | -------------------------------- |
+| Catalogo               | `sp_branch_create`                         | Crea una sede.                                             | `jsonb`           | Alta de sede.                    |
+| Catalogo               | `sp_branch_get_by_id`                      | Consulta una sede por id.                                  | `jsonb`           | Lectura puntual.                 |
+| Catalogo               | `sp_branch_list`                           | Lista sedes por filtros.                                   | `setof jsonb`     | Consultas operativas.            |
+| Catalogo               | `sp_branch_update`                         | Actualiza nombre y datos basicos de sede.                  | `jsonb`           | Mantenimiento.                   |
+| Catalogo               | `sp_branch_disable`                        | Deshabilita una sede si no tiene operacion activa.         | `jsonb`           | Baja logica.                     |
+| Batch                  | `sp_branch_bulk_upsert`                    | Inserta o actualiza sedes desde JSON.                      | `jsonb`           | Carga administrativa masiva.     |
+| Catalogo               | `sp_unit_of_measure_create`                | Crea una unidad de medida.                                 | `jsonb`           | Alta de catalogo.                |
+| Catalogo               | `sp_unit_of_measure_get_by_id`             | Consulta unidad por id.                                    | `jsonb`           | Lectura puntual.                 |
+| Catalogo               | `sp_unit_of_measure_list`                  | Lista unidades de medida.                                  | `setof jsonb`     | Consulta de catalogo.            |
+| Catalogo               | `sp_unit_of_measure_update`                | Actualiza nombre, simbolo y conversion.                    | `jsonb`           | Mantenimiento.                   |
+| Catalogo               | `sp_unit_of_measure_disable`               | Deshabilita unidad sin uso operativo.                      | `jsonb`           | Baja logica.                     |
+| Batch                  | `sp_unit_of_measure_bulk_upsert`           | Inserta o actualiza unidades masivamente.                  | `jsonb`           | Migracion o seed controlado.     |
+| Catalogo               | `sp_protein_type_create`                   | Crea un tipo de proteina.                                  | `jsonb`           | Alta de catalogo.                |
+| Catalogo               | `sp_protein_type_get_by_id`                | Consulta un tipo de proteina.                              | `jsonb`           | Lectura puntual.                 |
+| Catalogo               | `sp_protein_type_list`                     | Lista tipos de proteina.                                   | `setof jsonb`     | Consulta general.                |
+| Catalogo               | `sp_protein_type_update`                   | Actualiza el nombre del tipo de proteina.                  | `jsonb`           | Mantenimiento.                   |
+| Catalogo               | `sp_protein_type_disable`                  | Deshabilita una proteina sin productos activos.            | `jsonb`           | Baja logica.                     |
+| Batch                  | `sp_protein_type_bulk_upsert`              | Inserta o actualiza tipos de proteina.                     | `jsonb`           | Carga masiva.                    |
+| Catalogo               | `sp_payment_method_create`                 | Crea un metodo de pago.                                    | `jsonb`           | Alta de catalogo.                |
+| Catalogo               | `sp_payment_method_get_by_id`              | Consulta un metodo de pago.                                | `jsonb`           | Lectura puntual.                 |
+| Catalogo               | `sp_payment_method_list`                   | Lista metodos de pago.                                     | `setof jsonb`     | Consulta general.                |
+| Catalogo               | `sp_payment_method_update`                 | Actualiza el nombre del metodo de pago.                    | `jsonb`           | Mantenimiento.                   |
+| Catalogo               | `sp_payment_method_disable`                | Deshabilita metodo sin pagos activos.                      | `jsonb`           | Baja logica.                     |
+| Batch                  | `sp_payment_method_bulk_upsert`            | Inserta o actualiza metodos de pago.                       | `jsonb`           | Carga masiva.                    |
+| Catalogo comercial     | `sp_product_create`                        | Crea un producto.                                          | `jsonb`           | Alta comercial.                  |
+| Catalogo comercial     | `sp_product_get_by_id`                     | Consulta un producto con datos relacionados.               | `jsonb`           | Lectura puntual.                 |
+| Catalogo comercial     | `sp_product_list`                          | Lista productos por filtros.                               | `setof jsonb`     | Consulta general.                |
+| Catalogo comercial     | `sp_product_update`                        | Actualiza nombre, precio y si es pesable.                  | `jsonb`           | Mantenimiento comercial.         |
+| Catalogo comercial     | `sp_product_disable`                       | Deshabilita producto sin uso activo.                       | `jsonb`           | Baja logica.                     |
+| Batch                  | `sp_product_bulk_upsert`                   | Inserta o actualiza productos.                             | `jsonb`           | Carga masiva comercial.          |
+| Configuracion por sede | `sp_branch_unit_of_measure_create`         | Habilita una unidad para una sede.                         | `jsonb`           | Parametrizacion por sede.        |
+| Configuracion por sede | `sp_branch_unit_of_measure_get_by_id`      | Consulta una relacion sede-unidad.                         | `jsonb`           | Lectura puntual.                 |
+| Configuracion por sede | `sp_branch_unit_of_measure_list`           | Lista relaciones activas o historicas.                     | `setof jsonb`     | Auditoria y operacion.           |
+| Configuracion por sede | `sp_branch_unit_of_measure_disable`        | Deshabilita una relacion sin uso operativo.                | `jsonb`           | Baja logica.                     |
+| Batch                  | `sp_branch_unit_of_measure_bulk_upsert`    | Inserta o reactiva relaciones sede-unidad.                 | `jsonb`           | Carga masiva.                    |
+| Inventario             | `sp_inventory_receipt_create`              | Crea un ingreso de inventario.                             | `jsonb`           | Recepcion de mercancia.          |
+| Inventario             | `sp_inventory_receipt_get_by_id`           | Consulta un ingreso.                                       | `jsonb`           | Lectura puntual.                 |
+| Inventario             | `sp_inventory_receipt_list`                | Lista ingresos por sede y fechas.                          | `setof jsonb`     | Consulta operativa.              |
+| Inventario             | `sp_inventory_receipt_update`              | Ajusta proveedor, fecha o notas.                           | `jsonb`           | Correccion controlada.           |
+| Inventario             | `sp_inventory_receipt_disable`             | Deshabilita un ingreso sin items activos.                  | `jsonb`           | Baja logica excepcional.         |
+| Batch                  | `sp_inventory_receipt_bulk_create`         | Crea ingresos masivos.                                     | `jsonb`           | Inicializacion o migracion.      |
+| Inventario             | `sp_inventory_item_create`                 | Crea un item recibido o derivado.                          | `jsonb`           | Alta controlada de stock.        |
+| Inventario             | `sp_inventory_item_get_by_id`              | Consulta un item.                                          | `jsonb`           | Lectura puntual.                 |
+| Inventario             | `sp_inventory_item_list`                   | Lista items por sede, producto, clasificacion o estado.    | `setof jsonb`     | Consulta de stock.               |
+| Inventario             | `sp_inventory_item_update`                 | Ajusta peso disponible, costo o estado.                    | `jsonb`           | Ajuste controlado.               |
+| Inventario             | `sp_inventory_item_disable`                | Deshabilita item sin operaciones activas.                  | `jsonb`           | Baja logica.                     |
+| Batch                  | `sp_inventory_item_bulk_create`            | Crea items en lote.                                        | `jsonb`           | Carga inicial.                   |
+| Inventario             | `sp_inventory_transformation_create`       | Consume un item origen y crea salidas clasificadas.        | `jsonb`           | Desposte o transformacion.       |
+| Inventario             | `sp_inventory_transformation_get_by_id`    | Consulta una transformacion.                               | `jsonb`           | Lectura puntual.                 |
+| Inventario             | `sp_inventory_transformation_list`         | Lista transformaciones.                                    | `setof jsonb`     | Seguimiento operativo.           |
+| Inventario             | `sp_inventory_transformation_update_notes` | Actualiza notas de la transformacion.                      | `jsonb`           | Mantenimiento menor.             |
+| Inventario             | `sp_inventory_transformation_disable`      | Deshabilita transformacion sin salidas activas ni tickets. | `jsonb`           | Excepcion controlada.            |
+| Venta                  | `sp_ticket_create`                         | Crea ticket y descuenta inventario del item usado.         | `jsonb`           | Emision manual de ticket.        |
+| Venta                  | `sp_ticket_get_by_id`                      | Consulta ticket por id.                                    | `jsonb`           | Lectura puntual.                 |
+| Venta                  | `sp_ticket_get_by_barcode`                 | Consulta ticket por codigo de barras.                      | `jsonb`           | Caja o escaneo.                  |
+| Venta                  | `sp_ticket_list`                           | Lista tickets.                                             | `setof jsonb`     | Consulta operativa.              |
+| Venta                  | `sp_ticket_cancel`                         | Cancela ticket y devuelve peso al inventario.              | `jsonb`           | Reversa antes de venta.          |
+| Venta                  | `sp_sale_create_from_ticket`               | Crea una venta desde un ticket.                            | `jsonb`           | Confirmacion comercial.          |
+| Venta                  | `sp_sale_get_by_id`                        | Consulta venta por id.                                     | `jsonb`           | Lectura puntual.                 |
+| Venta                  | `sp_sale_list`                             | Lista ventas.                                              | `setof jsonb`     | Operacion y control.             |
+| Venta                  | `sp_sale_void`                             | Anula una venta sin pagos activos.                         | `jsonb`           | Reversa administrativa.          |
+| Pago                   | `sp_sale_payment_create`                   | Registra un pago validando que no exceda la venta.         | `jsonb`           | Recaudo.                         |
+| Pago                   | `sp_sale_payment_get_by_id`                | Consulta un pago.                                          | `jsonb`           | Lectura puntual.                 |
+| Pago                   | `sp_sale_payment_list_by_sale`             | Lista pagos de una venta.                                  | `setof jsonb`     | Cuadre y seguimiento.            |
+| Pago                   | `sp_sale_payment_void`                     | Deshabilita un pago.                                       | `jsonb`           | Reversa administrativa.          |
+| Flujo integrado        | `sp_create_ticket_and_reserve_inventory`   | Alias funcional para crear ticket y descontar inventario.  | `jsonb`           | Flujo completo de mostrador.     |
+| Flujo integrado        | `sp_confirm_sale_and_register_payment`     | Crea la venta y registra el pago en una sola llamada.      | `jsonb`           | Flujo completo de caja.          |
+| Flujo integrado        | `sp_cancel_ticket_and_release_inventory`   | Alias funcional para cancelar ticket y devolver peso.      | `jsonb`           | Reversa de ticket.               |
+| Consulta comercial     | `sp_invoice_simple_get_by_sale_id`         | Devuelve factura simple por venta.                         | `jsonb`           | Impresion o visualizacion.       |
+| Consulta comercial     | `sp_invoice_simple_get_by_ticket_id`       | Devuelve factura simple a partir del ticket.               | `jsonb`           | Consulta desde codigo de ticket. |
+
 
 ## 7. Explicacion detallada por dominio
 
